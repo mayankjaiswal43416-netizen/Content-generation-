@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ContentStudio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep: #0a0a0f;
+      --bg-panel: #111118;
+      --bg-card: #16161f;
+      --bg-hover: #1e1e2a;
+      --border: #2a2a3a;
+      --border-bright: #3a3a50;
+      --accent: #e8c97e;
+      --accent-dim: #b89a4e;
+      --accent-glow: rgba(232,201,126,0.15);
+      --text-primary: #f0ede6;
+      --text-secondary: #9590a0;
+      --text-muted: #55526a;
+      --red: #e87e7e;
+      --green: #7ecfa8;
+      --blue: #7ea8e8;
+      --purple: #b07ee8;
+      --sidebar-w: 260px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── LAYOUT ── */
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: 100vh;
+      height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-icon svg { display: block; }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .sidebar-section {
+      padding: 20px 16px 8px;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      user-select: none;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    .nav-item .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item:hover .nav-icon { opacity: 1; }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: var(--bg-deep);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .sidebar-content-types {
+      padding: 8px 16px;
+    }
+
+    .content-type-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+
+    .content-type-chip:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .content-type-chip.active { background: var(--bg-hover); color: var(--text-primary); }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .user-card:hover { background: var(--bg-hover); }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--bg-deep);
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; overflow: hidden; }
+    .user-name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-plan { font-size: 11px; color: var(--accent); }
+
+    /* ── MAIN ── */
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      background: var(--bg-deep);
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      background: var(--bg-deep);
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .topbar-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      outline: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-bright);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-deep);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #f0d898;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(232,201,126,0.3);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid rgba(232,126,126,0.25);
+    }
+
+    .btn-danger:hover {
+      background: rgba(232,126,126,0.1);
+    }
+
+    /* ── WORKSPACE ── */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      overflow: hidden;
+    }
+
+    /* ── EDITOR AREA ── */
+    .editor-area {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .toolbar-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 6px;
+    }
+
+    .tbtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .tbtn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .tbtn.active { background: var(--accent-glow); color: var(--accent); }
+
+    .font-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .font-select:hover { border-color: var(--border-bright); }
+
+    .word-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border-radius: 6px;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px 48px;
+      background: var(--bg-deep);
+    }
+
+    .editor-scroll::-webkit-scrollbar { width: 6px; }
+    .editor-scroll::-webkit-scrollbar-track { background: transparent; }
+    .editor-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .doc-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 6px;
+      resize: none;
+      caret-color: var(--accent);
+    }
+
+    .doc-title-input::placeholder { color: var(--text-muted); }
+
+    .doc-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-meta-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--text-muted);
+      border-radius: 50%;
+    }
+
+    .doc-body {
+      width: 100%;
+      min-height: 400px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: var(--text-primary);
+      resize: none;
+      caret-color: var(--accent);
+    }
+
+    .doc-body::placeholder { color: var(--text-muted); }
+
+    /* ── SELECTION TOOLBAR (floating) ── */
+    .float-toolbar {
+      position: fixed;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      z-index: 100;
+      animation: floatIn 0.12s ease;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-tab {
+      flex: 1;
+      padding: 13px 8px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s;
+      border-bottom: 2px solid transparent;
+      user-select: none;
+    }
+
+    .panel-tab:hover { color: var(--text-secondary); }
+
+    .panel-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+    }
+
+    .panel-body::-webkit-scrollbar { width: 4px; }
+    .panel-body::-webkit-scrollbar-track { background: transparent; }
+    .panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .panel-section { margin-bottom: 24px; }
+
+    .panel-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .form-row { margin-bottom: 12px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent-dim);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .tone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tone-chip {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .tone-chip:hover {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+    }
+
+    .tone-chip.active {
+      border-color: var(--accent-dim);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .length-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .length-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .length-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(232,201,126,0.4);
+    }
+
+    .length-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .generate-btn-wrap {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: var(--bg-deep);
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .generate-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateX(-100%);
+      transition: transform 0s;
+    }
+
+    .generate-btn:hover::before {
+      transform: translateX(100%);
+      transition: transform 0.5s;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(232,201,126,0.35);
+    }
+
+    .generate-btn:active { transform: translateY(0); }
+
+    .generate-btn.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    /* ── SUGGESTIONS PANEL ── */
+    .suggestion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .suggestion-item:hover {
+      border-color: var(--accent-dim);
+      background: var(--bg-hover);
+    }
+
+    .suggestion-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .suggestion-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .suggestion-item:hover .suggestion-text { color: var(--text-primary); }
+
+    /* ── HISTORY ── */
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+      margin-bottom: 4px;
+    }
+
+    .history-item:hover { background: var(--bg-hover); }
+
+    .history-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .history-info { flex: 1; overflow: hidden; }
+    .history-title { font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-date { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ── LOADING ANIMATION ── */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(10,10,15,0.3);
+      border-top-color: var(--bg-deep);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-primary);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.3s ease;
+      max-width: 280px;
+    }
+
+    .toast.success { border-left: 3px solid var(--green); }
+    .toast.info { border-left: 3px solid var(--blue); }
+    .toast.warning { border-left: 3px solid var(--accent); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── PROGRESS BAR ── */
+    .gen-progress {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .gen-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 1px;
+      animation: progressAnim 2s ease-in-out forwards;
+    }
+
+    @keyframes progressAnim {
+      0% { width: 0%; }
+      60% { width: 80%; }
+      100% { width: 100%; }
+    }
+
+    /* ── TYPE INDICATOR ── */
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: typingBounce 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── PANEL VISIBILITY ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── SCROLLBAR ── */
+    .panel-body::-webkit-scrollbar { width: 4px; }
+
+    /* ── ANIMATIONS ── */
+    .editor-area, .right-panel {
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .sidebar {
+      animation: fadeIn 0.3s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 4h12M3 8h8M3 12h10M3 16h6" stroke="#0a0a0f" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">Content<span>Studio</span></span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Workspace</div>
+      <div class="nav-item active" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h12v2H4V4zm0 4h12v2H4V8zm0 4h8v2H4v-2z"/></svg>
+        Editor
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 110 12A6 6 0 0110 2zm0 2a4 4 0 100 8 4 4 0 000-8zm0 10v4M6 18h8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        Generate
+        <span class="nav-badge">AI</span>
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z" clip-rule="evenodd"/></svg>
+        Documents
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        Analytics
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Content Types</div>
+    </div>
+    <div class="sidebar-content-types">
+      <div class="content-type-chip active" onclick="setType(this,'Blog Post')">
+        <div class="chip-dot" style="background:#7ecfa8"></div> Blog Post
+      </div>
+      <div class="content-type-chip" onclick="setType(this,'Marketing Copy')">
+        <div class="chip-dot" style="background:#e8c97e"></div> Marketing Copy
+      </div>
+      <div class="content-type-chip" onclick="setType(this,'Social Media')">
+        <div class="chip-dot" style="background:#7ea8e8"></div> Social Media
+      </div>
+      <div class="content-type-chip" onclick="setType(this,'Email')">
+        <div class="chip-dot" style="background:#b07ee8"></div> Email
+      </div>
+      <div class="content-type-chip" onclick="setType(this,'Product Desc.')">
+        <div class="chip-dot" style="background:#e87e7e"></div> Product Desc.
+      </div>
+      <div class="content-type-chip" onclick="setType(this,'Essay')">
+        <div class="chip-dot" style="background:#e8a87e"></div> Essay
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="user-avatar">CS</div>
+        <div class="user-info">
+          <div class="user-name">Content Studio</div>
+          <div class="user-plan">Pro Plan</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="color:var(--text-muted);flex-shrink:0">
+          <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div>
+        <span class="topbar-title">Untitled Document</span>
+        <span class="topbar-subtitle">— Blog Post</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="copyContent()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M1 9V2a1 1 0 011-1h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Copy
+        </button>
+        <button class="btn btn-ghost" onclick="exportContent()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M6.5 1v8M3.5 6l3 3 3-3M1 10v1a1 1 0 001 1h9a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Export
+        </button>
+        <button class="btn btn-primary" onclick="saveDoc()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 2h7l2 2v7a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M4 12V7h5v5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Save
+        </button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+
+      <!-- EDITOR -->
+      <div class="editor-area">
+        <div class="editor-toolbar">
+          <div class="toolbar-group">
+            <select class="font-select" onchange="applyFont(this.value)">
+              <option value="DM Sans">DM Sans</option>
+              <option value="Playfair Display">Playfair</option>
+              <option value="DM Mono">Mono</option>
+              <option value="Georgia">Georgia</option>
+            </select>
+          </div>
+          <div class="toolbar-sep"></div>
+          <div class="toolbar-group">
+            <button class="tbtn" onclick="execCmd('bold')" title="Bold"><b>B</b></button>
+            <button class="tbtn" onclick="execCmd('italic')" title="Italic"><i>I</i></button>
+            <button class="tbtn" onclick="execCmd('underline')" title="Underline"><u>U</u></button>
+            <button class="tbtn" onclick="execCmd('strikeThrough')" title="Strike"><s>S</s></button>
+          </div>
+          <div class="toolbar-sep"></div>
+          <div class="toolbar-group">
+            <button class="tbtn" onclick="execCmd('insertUnorderedList')" title="Bullet">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="2" cy="3" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="2" cy="11" r="1.2"/><rect x="5" y="2.3" width="8" height="1.4" rx="0.7"/><rect x="5" y="6.3" width="8" height="1.4" rx="0.7"/><rect x="5" y="10.3" width="8" height="1.4" rx="0.7"/></svg>
+            </button>
+            <button class="tbtn" onclick="execCmd('insertOrderedList')" title="Numbered">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><text x="0" y="4" font-size="5" font-family="DM Mono">1.</text><rect x="5" y="2.3" width="8" height="1.4" rx="0.7"/><text x="0" y="8.5" font-size="5" font-family="DM Mono">2.</text><rect x="5" y="6.3" width="8" height="1.4" rx="0.7"/><text x="0" y="13" font-size="5" font-family="DM Mono">3.</text><rect x="5" y="10.3" width="8" height="1.4" rx="0.7"/></svg>
+            </button>
+            <button class="tbtn" onclick="execCmd('justifyLeft')" title="Left">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="2" width="14" height="1.5" rx="0.75"/><rect x="0" y="5.5" width="10" height="1.5" rx="0.75"/><rect x="0" y="9" width="14" height="1.5" rx="0.75"/><rect x="0" y="12.5" width="8" height="1.5" rx="0.75"/></svg>
+            </button>
+            <button class="tbtn" onclick="execCmd('justifyCenter')" title="Center">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="2" width="14" height="1.5" rx="0.75"/><rect x="2" y="5.5" width="10" height="1.5" rx="0.75"/><rect x="0" y="9" width="14" height="1.5" rx="0.75"/><rect x="3" y="12.5" width="8" height="1.5" rx="0.75"/></svg>
+            </button>
+          </div>
+          <div class="toolbar-sep"></div>
+          <div class="toolbar-group">
+            <button class="tbtn" onclick="clearEditor()" title="Clear" style="color:var(--red)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="word-count" id="wordCount">0 words</div>
+        </div>
+
+        <div class="editor-scroll">
+          <textarea class="doc-title-input" id="docTitle" rows="1" placeholder="Document Title..." oninput="autoResize(this); updateMeta()"></textarea>
+          <div class="doc-meta" id="docMeta">
+            <span id="metaType">Blog Post</span>
+            <div class="doc-meta-dot"></div>
+            <span>Last edited just now</span>
+            <div class="doc-meta-dot"></div>
+            <span id="readTime">0 min read</span>
+          </div>
+
+          <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+            <span>Generating content...</span>
+          </div>
+          <div class="gen-progress" id="genProgress"><div class="gen-progress-fill"></div></div>
+
+          <div id="editorBody" contenteditable="true" class="doc-body"
+               placeholder="Start writing, or use the Generate panel to create content automatically..."
+               oninput="updateWordCount()"
+               style="min-height:400px; outline:none; font-family:'DM Sans',sans-serif; font-size:15.5px; line-height:1.85; color:var(--text-primary);"
+          ></div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+        <div class="panel-tabs">
+          <div class="panel-tab active" onclick="switchTab(this,'generate')">Generate</div>
+          <div class="panel-tab" onclick="switchTab(this,'edit')">Edit</div>
+          <div class="panel-tab" onclick="switchTab(this,'history')">History</div>
+        </div>
+
+        <div class="panel-body">
+
+          <!-- GENERATE TAB -->
+          <div class="tab-panel active" id="tab-generate">
+            <div class="panel-section">
+              <div class="panel-section-title">Topic</div>
+              <div class="form-row">
+                <textarea class="form-textarea" id="topicInput" placeholder="Describe what you want to write about..." rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Tone</div>
+              <div class="tone-grid" id="toneGrid">
+                <div class="tone-chip active" onclick="selectTone(this)">Professional</div>
+                <div class="tone-chip" onclick="selectTone(this)">Casual</div>
+                <div class="tone-chip" onclick="selectTone(this)">Persuasive</div>
+                <div class="tone-chip" onclick="selectTone(this)">Educational</div>
+                <div class="tone-chip" onclick="selectTone(this)">Creative</div>
+                <div class="tone-chip" onclick="selectTone(this)">Witty</div>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Content Length</div>
+              <div class="length-slider-wrap">
+                <input type="range" min="1" max="5" value="2" class="length-slider" id="lengthSlider" oninput="updateLengthLabel(this.value)"/>
+                <div class="length-labels">
+                  <span>Snippet</span>
+                  <span>Short</span>
+                  <span>Medium</span>
+                  <span>Long</span>
+                  <span>Full</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Keywords</div>
+              <div class="form-row">
+                <input type="text" class="form-input" id="keywordsInput" placeholder="keyword1, keyword2, ..."/>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Audience</div>
+              <div class="form-row">
+                <select class="form-select" id="audienceSelect">
+                  <option>General Audience</option>
+                  <option>Business Professionals</option>
+                  <option>Students &amp; Academics</option>
+                  <option>Tech Enthusiasts</option>
+                  <option>Creative Writers</option>
+                  <option>Marketers</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDIT TAB -->
+          <div class="tab-panel" id="tab-edit">
+            <div class="panel-section">
+              <div class="panel-section-title">Quick Actions</div>
+              <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;justify-content:flex-start;padding:10px 14px;" onclick="editAction('improve')">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L8 4.5h3.5L9 6.8l1 3.7-3.5-2.2-3.5 2.2 1-3.7L1.5 4.5H5z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+                Improve Writing
+              </button>
+              <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;justify-content:flex-start;padding:10px 14px;" onclick="editAction('shorten')">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><rect x="1" y="5.5" width="11" height="1.5" rx="0.75"/><path d="M4 8l2.5 2.5L9 8" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+                Make Shorter
+              </button>
+              <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;justify-content:flex-start;padding:10px 14px;" onclick="editAction('expand')">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor"><rect x="1" y="5.5" width="11" height="1.5" rx="0.75"/><path d="M4 3.5L6.5 1 9 3.5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+                Expand Content
+              </button>
+              <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;justify-content:flex-start;padding:10px 14px;" onclick="editAction('rephrase')">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 4.5A4.5 4.5 0 0110.5 2M11 8.5A4.5 4.5 0 012.5 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9 2l1.5 0V.5M4 11l-1.5 0V12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Rephrase
+              </button>
+              <button class="btn btn-ghost" style="width:100%;margin-bottom:6px;justify-content:flex-start;padding:10px 14px;" onclick="editAction('grammar')">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 11L5 2l4 9M2.5 8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" stroke="currentColor" stroke-width="1.2"/></svg>
+                Fix Grammar
+              </button>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Change Tone To</div>
+              <div class="form-row">
+                <select class="form-select" id="changeToneSelect">
+                  <option>More Formal</option>
+                  <option>More Casual</option>
+                  <option>More Persuasive</option>
+                  <option>More Empathetic</option>
+                  <option>More Confident</option>
+                </select>
+              </div>
+              <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:4px;" onclick="editAction('tone')">Apply Tone Change</button>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">AI Suggestions</div>
+              <div id="suggestionsContainer">
+                <div class="suggestion-item" onclick="applySuggestion(this)">
+                  <div class="suggestion-tag" style="color:var(--green)">Improvement</div>
+                  <div class="suggestion-text">Add a strong opening hook to capture reader attention immediately.</div>
+                </div>
+                <div class="suggestion-item" onclick="applySuggestion(this)">
+                  <div class="suggestion-tag" style="color:var(--blue)">Structure</div>
+                  <div class="suggestion-text">Consider breaking long paragraphs into smaller, scannable sections.</div>
+                </div>
+                <div class="suggestion-item" onclick="applySuggestion(this)">
+                  <div class="suggestion-tag" style="color:var(--accent)">SEO</div>
+                  <div class="suggestion-text">Include your primary keyword in the first paragraph for better visibility.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HISTORY TAB -->
+          <div class="tab-panel" id="tab-history">
+            <div class="panel-section">
+              <div class="panel-section-title">Document Stats</div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-value" id="statWords">0</div>
+                  <div class="stat-label">Words</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statChars">0</div>
+                  <div class="stat-label">Chars</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statSentences">0</div>
+                  <div class="stat-label">Sentences</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-value" id="statReadTime">0m</div>
+                  <div class="stat-label">Read Time</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="panel-section-title">Recent Documents</div>
+              <div id="historyList">
+                <div class="history-item">
+                  <div class="history-icon" style="background:rgba(126,207,168,0.15);color:var(--green)">BP</div>
+                  <div class="history-info">
+                    <div class="history-title">The Future of AI in Marketing</div>
+                    <div class="history-date">2 days ago — 820 words</div>
+                  </div>
+                </div>
+                <div class="history-item">
+                  <div class="history-icon" style="background:rgba(232,201,126,0.15);color:var(--accent)">MC</div>
+                  <div class="history-info">
+                    <div class="history-title">Product Launch Email Campaign</div>
+                    <div class="history-date">4 days ago — 340 words</div>
+                  </div>
+                </div>
+                <div class="history-item">
+                  <div class="history-icon" style="background:rgba(126,168,232,0.15);color:var(--blue)">SM</div>
+                  <div class="history-info">
+                    <div class="history-title">Instagram Content Calendar</div>
+                    <div class="history-date">1 week ago — 210 words</div>
+                  </div>
+                </div>
+                <div class="history-item">
+                  <div class="history-icon" style="background:rgba(176,126,232,0.15);color:var(--purple)">EL</div>
+                  <div class="history-info">
+                    <div class="history-title">Welcome Sequence — SaaS</div>
+                    <div class="history-date">1 week ago — 560 words</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="generate-btn-wrap">
+          <button class="generate-btn" id="generateBtn" onclick="generateContent()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2l1.5 3.5L13 7l-3.5 1.5L8 12l-1.5-3.5L3 7l3.5-1.5L8 2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+              <path d="M13 11l.7 1.3 1.3.7-1.3.7L13 15l-.7-1.3L11 13l1.3-.7z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
+            </svg>
+            Generate Content
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ── WORD COUNT ──
+  function updateWordCount() {
+    const body = document.getElementById('editorBody');
+    const text = body.innerText || '';
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const chars = text.length;
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim()).length;
+    const readTime = Math.max(1, Math.ceil(words / 200));
+    document.getElementById('wordCount').textContent = words + ' words';
+    document.getElementById('statWords').textContent = words;
+    document.getElementById('statChars').textContent = chars;
+    document.getElementById('statSentences').textContent = sentences;
+    document.getElementById('statReadTime').textContent = readTime + 'm';
+    document.getElementById('readTime').textContent = readTime + ' min read';
+  }
+
+  // ── AUTO RESIZE ──
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function updateMeta() {
+    // just triggers recalc
+  }
+
+  // ── NAV ──
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── CONTENT TYPE ──
+  let currentType = 'Blog Post';
+  function setType(el, type) {
+    document.querySelectorAll('.content-type-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentType = type;
+    document.querySelector('.topbar-subtitle').textContent = '— ' + type;
+    document.getElementById('metaType').textContent = type;
+  }
+
+  // ── TONE ──
+  function selectTone(el) {
+    document.querySelectorAll('.tone-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── TABS ──
+  function switchTab(el, id) {
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  // ── TOOLBAR ──
+  function execCmd(cmd) {
+    document.getElementById('editorBody').focus();
+    document.execCommand(cmd, false, null);
+  }
+
+  function applyFont(font) {
+    document.getElementById('editorBody').style.fontFamily = "'" + font + "', sans-serif";
+  }
+
+  function clearEditor() {
+    if(confirm('Clear all content?')) {
+      document.getElementById('editorBody').innerHTML = '';
+      updateWordCount();
+      showToast('Editor cleared', 'info');
+    }
+  }
+
+  // ── LENGTH LABEL ──
+  function updateLengthLabel(v) {}
+
+  // ── GENERATE ──
+  const sampleContents = {
+    'Blog Post': [
+      `<h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:16px;color:var(--text-primary)">The Transformative Power of AI in Content Creation</h2><p style="margin-bottom:16px">Artificial intelligence has fundamentally changed how we think about written communication. What once required hours of research, drafting, and revision can now be accelerated dramatically — not by replacing the human touch, but by amplifying it.</p><p style="margin-bottom:16px">The most effective content strategies today blend machine efficiency with human creativity. AI handles the heavy lifting: structure, coherence, grammar, and factual consistency. Writers focus on what they do best: nuance, perspective, and the subtle craft of emotional resonance.</p><p style="margin-bottom:16px">Consider the shift in editorial workflows at leading digital publications. Teams that once published three articles per week now publish daily — with no reduction in quality. The secret is not automation replacing writers, but writers wielding automation as a precision instrument.</p><p>As we move forward, the question is no longer <em>whether</em> to integrate AI into content pipelines, but <em>how well</em> you can direct it. Mastery of these tools is the new competitive edge in publishing.</p>`,
+      `<h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:16px;color:var(--text-primary)">5 Strategies for High-Converting Blog Content</h2><p style="margin-bottom:16px">Not all blog posts are created equal. Some generate thousands of shares and convert readers into customers; others drift into obscurity within hours of publication. The difference is rarely luck — it is deliberate strategy.</p><p style="margin-bottom:16px"><strong>1. Lead with specificity.</strong> Vague promises ("learn how to grow your business") convert far less than precise claims ("how we increased newsletter open rates by 47% in 30 days").</p><p style="margin-bottom:16px"><strong>2. Structure for scanners.</strong> Over 70% of web readers scan before committing. Headers, bullets, and bold text are not stylistic choices — they are conversion tools.</p><p style="margin-bottom:16px"><strong>3. End with one clear action.</strong> Every post needs a single, unambiguous next step. Multiple calls-to-action compete for attention and dilute conversion.</p><p>The best blog content reads like advice from a trusted expert — direct, substantiated, and genuinely useful.</p>`
+    ],
+    'Marketing Copy': [
+      `<h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:14px;color:var(--text-primary)">Stop Writing Content. Start Creating Impact.</h2><p style="margin-bottom:14px">Your audience is drowning in mediocre content. They scroll past walls of text, skim headlines, and click away in seconds. You have one shot to stop them.</p><p style="margin-bottom:14px"><strong>ContentStudio</strong> gives you the unfair advantage: AI-powered generation that writes like your best copywriter, editing tools that sharpen every sentence, and a workflow designed for professionals who refuse to settle for average.</p><p style="margin-bottom:14px">Join over 12,000 creators and marketing teams who have cut their content production time in half — while doubling engagement.</p><p><em>The question is not whether you can afford to use it. It is whether you can afford not to.</em></p>`
+    ],
+    'Social Media': [
+      `<p style="margin-bottom:14px"><strong>Thread: Why the best marketing copy is invisible (1/5)</strong></p><p style="margin-bottom:14px">Most marketers think great copy is about clever wordplay and punchy taglines. It is not. The best copy disappears. Your reader does not notice the craft — they only feel the pull toward the action you want them to take.</p><p style="margin-bottom:14px">Here is how to write copy that works without showing off:</p><p style="margin-bottom:8px">- Use the reader's words, not yours<br>- Eliminate every sentence that is about you<br>- Make the next step feel obvious, not persuasive<br>- Write for one specific person, not a demographic</p><p>Save this. Your next campaign will thank you.</p>`
+    ]
+  };
+
+  function generateContent() {
+    const btn = document.getElementById('generateBtn');
+    const topic = document.getElementById('topicInput').value.trim();
+    const indicator = document.getElementById('typingIndicator');
+    const progress = document.getElementById('genProgress');
+
+    btn.classList.add('loading');
+    btn.innerHTML = '<div class="spinner"></div> Generating...';
+    indicator.style.display = 'flex';
+    progress.style.display = 'block';
+
+    const delay = 1800 + Math.random() * 800;
+
+    setTimeout(() => {
+      const pool = sampleContents[currentType] || sampleContents['Blog Post'];
+      const content = pool[Math.floor(Math.random() * pool.length)];
+      const editor = document.getElementById('editorBody');
+      editor.innerHTML = content;
+      updateWordCount();
+
+      indicator.style.display = 'none';
+      setTimeout(() => { progress.style.display = 'none'; }, 400);
+      btn.classList.remove('loading');
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 3.5L13 7l-3.5 1.5L8 12l-1.5-3.5L3 7l3.5-1.5L8 2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M13 11l.7 1.3 1.3.7-1.3.7L13 15l-.7-1.3L11 13l1.3-.7z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg> Generate Content`;
+      showToast('Content generated successfully', 'success');
+    }, delay);
+  }
+
+  // ── EDIT ACTIONS ──
+  const editMessages = {
+    improve: 'Writing improved with clarity and flow enhancements.',
+    shorten: 'Content condensed while preserving key points.',
+    expand: 'Content expanded with additional context and depth.',
+    rephrase: 'Text rephrased for freshness and variety.',
+    grammar: 'Grammar and punctuation checked and corrected.',
+    tone: 'Tone adjusted to match your selection.'
+  };
+
+  function editAction(action) {
+    const editor = document.getElementById('editorBody');
+    if (!editor.innerText.trim()) {
+      showToast('Please add some content first.', 'warning');
+      return;
+    }
+    showToast(editMessages[action] || 'Action applied.', 'success');
+  }
+
+  function applySuggestion(el) {
+    showToast('Suggestion noted. Applied to editor context.', 'info');
+  }
+
+  // ── SAVE / COPY / EXPORT ──
+  function saveDoc() {
+    const title = document.getElementById('docTitle').value || 'Untitled';
+    showToast('"' + title + '" saved.', 'success');
+    addToHistory(title);
+  }
+
+  function copyContent() {
+    const text = document.getElementById('editorBody').innerText;
+    if (!text.trim()) { showToast('Nothing to copy.', 'warning'); return; }
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard.', 'success'));
+  }
+
+  function exportContent() {
+    const title = document.getElementById('docTitle').value || 'document';
+    const text = document.getElementById('editorBody').innerText;
+    if (!text.trim()) { showToast('Nothing to export.', 'warning'); return; }
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = title.replace(/\s+/g, '-').toLowerCase() + '.txt';
+    a.click();
+    showToast('Exported as .txt', 'success');
+  }
+
+  function addToHistory(title) {
+    const list = document.getElementById('historyList');
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    const typeColors = { 'Blog Post': ['rgba(126,207,168,0.15)','var(--green)','BP'], 'Marketing Copy': ['rgba(232,201,126,0.15)','var(--accent)','MC'], 'Social Media': ['rgba(126,168,232,0.15)','var(--blue)','SM'], 'Email': ['rgba(176,126,232,0.15)','var(--purple)','EM'], 'Product Desc.': ['rgba(232,126,126,0.15)','var(--red)','PD'], 'Essay': ['rgba(232,168,126,0.15)','#e8a87e','ES'] };
+    const [bg, c, abbr] = typeColors[currentType] || typeColors['Blog Post'];
+    const words = document.getElementById('editorBody').innerText.trim().split(/\s+/).length;
+    item.innerHTML = `<div class="history-icon" style="background:${bg};color:${c}">${abbr}</div><div class="history-info"><div class="history-title">${title}</div><div class="history-date">Just now — ${words} words</div></div>`;
+    list.prepend(item);
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+  }
+
+  // ── PLACEHOLDER for contenteditable ──
+  const editorBody = document.getElementById('editorBody');
+  editorBody.addEventListener('focus', function() { if(!this.innerText) this.innerHTML = ''; });
+  editorBody.addEventListener('blur', function() {});
+</script>
+</body>
+</html>
